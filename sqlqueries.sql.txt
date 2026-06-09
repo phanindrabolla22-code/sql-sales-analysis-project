@@ -1,0 +1,112 @@
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+1.REVENUE ANALYSIS QUERIES:
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+Total Revenue:              SELECT SUM(SALES) AS total_revenue FROM sales_data;
+
+Revenue by Country:         SELECT COUNTRY,
+	                    SUM(SALES) AS revenue
+                            FROM sales_data
+                            GROUP BY COUNTRY
+                            ORDER BY revenue DESC;
+
+Revenue by Product Line:    SELECT 
+                            PRODUCTLINE,
+                            SUM(SALES) AS revenue
+                            FROM sales_data
+                            GROUP BY PRODUCTLINE
+                            ORDER BY revenue DESC;
+
+Top 5 Revenue Customers:    SELECT 
+                            CUSTOMERNAME,
+                            SUM(SALES) AS revenue
+                            FROM sales_data
+                            GROUP BY CUSTOMERNAME
+                            ORDER BY revenue DESC
+                            LIMIT 5;
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+2.CUSTOMER ANALYSIS QUERIES:
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+Total Unique Customers:     SELECT COUNT(DISTINCT CUSTOMERNAME) AS total_customers FROM sales_data;
+
+Top 10 Customers by Revenue:SELECT 
+                            CUSTOMERNAME,
+                            SUM(SALES) AS revenue
+                            FROM sales_data
+                            GROUP BY CUSTOMERNAME
+                            ORDER BY revenue DESC
+                            LIMIT 10;
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+3. TREND ANALYSIS QUERIES
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+Monthly Sales Trend:       SELECT 
+                           YEAR_ID,
+                           MONTH_ID,
+                           SUM(SALES) AS monthly_sales
+                           FROM sales_data
+                           GROUP BY YEAR_ID, MONTH_ID
+                           ORDER BY YEAR_ID, MONTH_ID;
+
+Yearly Sales Trend:        SELECT 
+                           YEAR_ID,
+                           SUM(SALES) AS yearly_sales
+                           FROM sales_data
+                           GROUP BY YEAR_ID
+                           ORDER BY YEAR_ID;
+
+Month-over-Month Growth:   SELECT 
+                           YEAR_ID,
+                           MONTH_ID,
+                           SUM(SALES) AS sales,
+                           LAG(SUM(SALES)) OVER (ORDER BY YEAR_ID, MONTH_ID) AS prev_month_sales
+                           FROM sales_data
+                           GROUP BY YEAR_ID, MONTH_ID; 
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+4. SEGMENTATION QUERIES:
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+Country Contribution Segmentation:
+                          SELECT 
+                          COUNTRY,
+                          SUM(SALES) AS revenue,
+                          ROUND(SUM(SALES)*100.0/(SELECT SUM(SALES) FROM sales_data),2) AS contribution_percent
+                          FROM sales_data
+                          GROUP BY COUNTRY
+                          ORDER BY revenue DESC;
+
+Product Performance Segmentation:
+                          SELECT 
+                          PRODUCTLINE,
+                          SUM(SALES) AS revenue,
+                          CASE 
+                          WHEN SUM(SALES) > 100000 THEN 'High Performer'
+                          WHEN SUM(SALES) BETWEEN 50000 AND 100000 THEN 'Medium Performer'
+                          ELSE 'Low Performer'
+                          END AS performance_category
+                          FROM sales_data
+                          GROUP BY PRODUCTLINE;       
+
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
